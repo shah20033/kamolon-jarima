@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kamolon Osh Kamera Jarimalri Syti</title>
+  <style>
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    :root{
+      --primary:#c96c16;
+      --primary-dark:#8b4513;
+      --green:#16a34a;
+      --red:#dc2626;
+      --blue:#2563eb;
+      --gray:#64748b;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --bg1:#fff7ed;
+      --bg2:#f8fafc;
+      --card:rgba(255,255,255,.95);
+      --shadow:0 10px 30px rgba(0,0,0,.08);
+      --radius:22px;
+    }
+
+    body{
+      font-family:Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, #ffe8cf 0%, transparent 24%),
+        radial-gradient(circle at bottom right, #fde8ef 0%, transparent 24%),
+        linear-gradient(135deg, #fff7ed, #f8fafc, #eef2ff);
+      color:var(--text);
+      min-height:100vh;
+      padding:12px;
+    }
+
+    .app-wrap{
+      max-width:760px;
+      margin:0 auto;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    #loginScreen{
+      position:fixed;
+      inset:0;
+      background:linear-gradient(135deg,#c56b1f,#7c2d12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      padding:16px;
+    }
+
+    .login-box{
+      width:100%;
+      max-width:390px;
+      background:#fff;
+      border-radius:30px;
+      box-shadow:0 20px 45px rgba(0,0,0,.22);
+      padding:24px 18px;
+      text-align:center;
+    }
+
+    .login-box h1{
+      font-size:28px;
+      color:var(--primary-dark);
+      margin-bottom:8px;
+    }
+
+    .login-box p{
+      font-size:14px;
+      color:var(--muted);
+      margin-bottom:16px;
+    }
+
+    .login-box input{
+      width:100%;
+      border:1px solid #ddd;
+      border-radius:16px;
+      padding:14px;
+      font-size:16px;
+      outline:none;
+      margin-bottom:12px;
+    }
+
+    .login-box input:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 4px rgba(201,108,22,.13);
+    }
+
+    .login-box button{
+      width:100%;
+      border:none;
+      border-radius:16px;
+      padding:14px;
+      background:linear-gradient(135deg,#dd7a0a,#c96c16);
+      color:#fff;
+      font-size:16px;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .login-error{
+      min-height:18px;
+      color:var(--red);
+      font-size:13px;
+      margin-top:10px;
+    }
+
+    #app{
+      display:none;
+    }
+
+    .header{
+      background:linear-gradient(135deg, rgba(201,108,22,.96), rgba(139,69,19,.95));
+      color:#fff;
+      border-radius:26px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      margin-bottom:14px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .header::after{
+      content:"";
+      position:absolute;
+      width:180px;
+      height:180px;
+      border-radius:50%;
+      background:rgba(255,255,255,.12);
+      right:-50px;
+      top:-50px;
+    }
+
+    .header h1{
+      font-size:24px;
+      line-height:1.2;
+      margin-bottom:8px;
+      position:relative;
+      z-index:1;
+    }
+
+    .header p{
+      font-size:13px;
+      opacity:.95;
+      position:relative;
+      z-index:1;
+      margin-bottom:10px;
+    }
+
+    .header-bar{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      position:relative;
+      z-index:1;
+    }
+
+    .chip{
+      background:rgba(255,255,255,.14);
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:12px;
+    }
+
+    .card{
+      background:var(--card);
+      backdrop-filter:blur(10px);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      margin-bottom:14px;
+      border:1px solid rgba(255,255,255,.65);
+    }
+
+    .card-title{
+      font-size:20px;
+      color:var(--primary-dark);
+      font-weight:bold;
+      margin-bottom:6px;
+    }
+
+    .card-sub{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:14px;
+    }
+
+    .teams-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .team-card{
+      border:none;
+      width:100%;
+      text-align:left;
+      background:linear-gradient(135deg,#fff,#fff7ed);
+      border-radius:20px;
+      padding:16px;
+      cursor:pointer;
+      box-shadow:0 8px 20px rgba(0,0,0,.05);
+      border:2px solid transparent;
+    }
+
+    .team-card:active{
+      transform:scale(.99);
+    }
+
+    .team-name{
+      font-size:18px;
+      font-weight:bold;
+      color:#7c2d12;
+      margin-bottom:6px;
+      text-transform:capitalize;
+    }
+
+    .team-desc{
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .stats-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .stat{
+      border-radius:18px;
+      color:#fff;
+      padding:14px;
+      box-shadow:var(--shadow);
+    }
+
+    .stat h3{
+      font-size:12px;
+      font-weight:normal;
+      margin-bottom:8px;
+    }
+
+    .stat p{
+      font-size:22px;
+      font-weight:bold;
+    }
+
+    .s1{background:linear-gradient(135deg,#c56b1f,#8a4715);}
+    .s2{background:linear-gradient(135deg,#16a34a,#15803d);}
+    .s3{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+    .s4{background:linear-gradient(135deg,#ef4444,#dc2626);}
+
+    .selected-team{
+      background:linear-gradient(135deg,#fff7ed,#fffbeb);
+      border:1px solid #fed7aa;
+      color:#7c2d12;
+      padding:14px;
+      border-radius:18px;
+      font-weight:bold;
+      margin-bottom:14px;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .form-group{
+      display:flex;
+      flex-direction:column;
+    }
+
+    label{
+      font-size:13px;
+      font-weight:bold;
+      color:#374151;
+      margin-bottom:6px;
+    }
+
+    input, select, textarea{
+      width:100%;
+      border:1px solid #e5e7eb;
+      border-radius:16px;
+      padding:13px 14px;
+      font-size:15px;
+      outline:none;
+      background:#fff;
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color:#f59e0b;
+      box-shadow:0 0 0 4px rgba(245,158,11,.15);
+    }
+
+    textarea{
+      resize:vertical;
+      min-height:90px;
+    }
+
+    .btn-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    button{
+      border:none;
+      border-radius:16px;
+      padding:13px 12px;
+      font-size:14px;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    .btn-primary{ background:linear-gradient(135deg,#d97706,#b45309); color:#fff; }
+    .btn-secondary{ background:linear-gradient(135deg,#64748b,#475569); color:#fff; }
+    .btn-success{ background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; }
+    .btn-danger{ background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; }
+    .btn-export{ background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; }
+
+    .tools{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .table-wrap{
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+
+    table{
+      width:100%;
+      min-width:900px;
+      border-collapse:collapse;
+    }
+
+    th, td{
+      padding:12px 10px;
+      border-bottom:1px solid #eef2f7;
+      text-align:left;
+      font-size:14px;
+      vertical-align:top;
+    }
+
+    th{
+      background:#fafaf9;
+      color:#475569;
+      position:sticky;
+      top:0;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:bold;
+      white-space:nowrap;
+    }
+
+    .paid{ background:#dcfce7; color:#166534; }
+    .pending{ background:#fee2e2; color:#991b1b; }
+    .cancel{ background:#e5e7eb; color:#374151; }
+
+    .small-btn{
+      border:none;
+      border-radius:10px;
+      padding:8px 10px;
+      font-size:12px;
+      margin:2px;
+      color:#fff;
+      cursor:pointer;
+    }
+
+    .small-green{ background:#16a34a; }
+    .small-red{ background:#dc2626; }
+
+    .empty{
+      text-align:center;
+      padding:24px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .signature{
+      position:fixed;
+      right:8px;
+      bottom:8px;
+      font-size:10px;
+      color:#6b7280;
+      background:rgba(255,255,255,.75);
+      padding:6px 10px;
+      border-radius:999px;
+      box-shadow:0 4px 15px rgba(0,0,0,.08);
+    }
+
+    @media (min-width: 720px){
+      .teams-grid{ grid-template-columns:1fr 1fr; }
+      .form-grid{ grid-template-columns:1fr 1fr; }
+      .btn-row{ grid-template-columns:repeat(4,1fr); }
+      .tools{ grid-template-columns:2fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loginScreen">
+    <div class="login-box">
+      <h1>Kirish</h1>
+      <p>Tizimga kirish uchun kodni kiriting</p>
+      <input type="password" id="password" placeholder="Kodni kiriting..." />
+      <button id="loginBtn">Kirish</button>
+      <div class="login-error" id="error"></div>
+    </div>
+  </div>
+
+  <div class="app-wrap hidden" id="app">
+    <div class="header">
+      <h1>Kamolon Osh Kamera Jarimalri Syti</h1>
+      <p>Telefonda ishlaydigan offline jarima tizimi</p>
+      <div class="header-bar">
+        <div class="chip">Kod: odam</div>
+        <div class="chip">Vaqt: <span id="liveClock">--:--:--</span></div>
+        <div class="chip">Saqlanish: telefon ichida</div>
+      </div>
+    </div>
+
+    <div id="homeSection">
+      <div class="card">
+        <div class="card-title">Kamandalar ro‘yxati</div>
+        <div class="card-sub">Ichki bo‘limga kirish uchun kamanda ustiga bosing</div>
+
+        <div class="teams-grid">
+          <button class="team-card" onclick="openTeam('jahongir kamanda')">
+            <div class="team-name">jahongir kamanda</div>
+            <div class="team-desc">Ichki bo‘limga kirish</div>
+          </button>
+
+          <button class="team-card" onclick="openTeam('hurshid kamanda')">
+            <div class="team-name">hurshid kamanda</div>
+            <div class="team-desc">Ichki bo‘limga kirish</div>
+          </button>
+
+          <button class="team-card" onclick="openTeam('javlonhon kamanda')">
+            <div class="team-name">javlonhon kamanda</div>
+            <div class="team-desc">Ichki bo‘limga kirish</div>
+          </button>
+
+          <button class="team-card" onclick="openTeam('jasur kamanda')">
+            <div class="team-name">jasur kamanda</div>
+            <div class="team-desc">Ichki bo‘limga kirish</div>
+          </button>
+
+          <button class="team-card" onclick="openTeam('mardon kamanda')">
+            <div class="team-name">mardon kamanda</div>
+            <div class="team-desc">Ichki bo‘limga kirish</div>
+          </button>
+
+          <button class="team-card" onclick="openTeam('aralash jarimalar')">
+            <div class="team-name">aralash jarimalar</div>
+            <div class="team-desc">Umumiy va aralash holatlar</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Umumiy ko‘rsatkichlar</div>
+        <div class="card-sub">Barcha kamandalar bo‘yicha</div>
+        <div class="stats-grid">
+          <div class="stat s1">
+            <h3>Jami yozuvlar</h3>
+            <p id="globalTotalRecords">0</p>
+          </div>
+          <div class="stat s2">
+            <h3>To‘langan</h3>
+            <p id="globalPaidRecords">0</p>
+          </div>
+          <div class="stat s3">
+            <h3>Jami summa</h3>
+            <p id="globalTotalAmount">0</p>
+          </div>
+          <div class="stat s4">
+            <h3>Bekor qilingan</h3>
+            <p id="globalCancelledRecords">0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="teamSection" class="hidden">
+      <div class="card">
+        <div class="card-title">Kamanda ichki bo‘limi</div>
+        <div class="card-sub">Faqat shu kamandaga tegishli yozuvlar</div>
+        <div class="selected-team" id="selectedTeamBox">Kamanda nomi</div>
+
+        <div class="btn-row" style="grid-template-columns:1fr 1fr;">
+          <button class="btn-secondary" onclick="goHome()">← Orqaga</button>
+          <button class="btn-export" onclick="downloadCurrentTeamCSV()">CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Kamanda statistikasi</div>
+        <div class="stats-grid">
+          <div class="stat s1">
+            <h3>Jami yozuvlar</h3>
+            <p id="teamTotalRecords">0</p>
+          </div>
+          <div class="stat s2">
+            <h3>To‘langan</h3>
+            <p id="teamPaidRecords">0</p>
+          </div>
+          <div class="stat s4">
+            <h3>Ushlab qolinadi</h3>
+            <p id="teamPendingRecords">0</p>
+          </div>
+          <div class="stat s3">
+            <h3>Jami summa</h3>
+            <p id="teamTotalSum">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Jarima yozish</div>
+        <div class="card-sub">Bu yozuv faqat tanlangan kamandaga saqlanadi</div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Kamanda</label>
+            <input type="text" id="teamName" readonly />
+          </div>
+
+          <div class="form-group">
+            <label>Yordamchi / xodim ismi</label>
+            <input type="text" id="employeeName" placeholder="Masalan: Jamshid" />
+          </div>
+
+          <div class="form-group">
+            <label>Lavozimi</label>
+            <select id="employeeRole">
+              <option value="Yordamchi">Yordamchi</option>
+              <option value="Ofitsiant">Ofitsiant</option>
+              <option value="Oshpaz yordamchisi">Oshpaz yordamchisi</option>
+              <option value="Tozalovchi">Tozalovchi</option>
+              <option value="Kassir yordamchisi">Kassir yordamchisi</option>
+              <option value="Boshqa">Boshqa</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Jarima sababi</label>
+            <select id="reason">
+              <option value="Ishga kech qolish">Ishga kech qolish</option>
+              <option value="Mijoz bilan noto‘g‘ri muomala">Mijoz bilan noto‘g‘ri muomala</option>
+              <option value="Telefon ishlatish">Telefon ishlatish</option>
+              <option value="Ish formasiz yurish">Ish formasiz yurish</option>
+              <option value="Tozalik qoidalariga rioya qilmaslik">Tozalik qoidalariga rioya qilmaslik</option>
+              <option value="Ichki tartibni buzish">Ichki tartibni buzish</option>
+              <option value="Kamera orqali aniqlangan holat">Kamera orqali aniqlangan holat</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Jarima summasi (so‘m)</label>
+            <input type="number" id="amount" placeholder="Masalan: 50000" />
+          </div>
+
+          <div class="form-group">
+            <label>Holati</label>
+            <select id="status">
+              <option value="Ushlab qolinadi">Ushlab qolinadi</option>
+              <option value="To‘langan">To‘langan</option>
+              <option value="Bekor qilingan">Bekor qilingan</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Sana</label>
+            <input type="date" id="date" />
+          </div>
+
+          <div class="form-group">
+            <label>Smena</label>
+            <select id="shift">
+              <option value="Ertalab">Ertalab</option>
+              <option value="Kechki">Kechki</option>
+              <option value="Tun">Tun</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Nazorat qiluvchi</label>
+            <input type="text" id="controller" placeholder="Masalan: Admin Sardor" />
+          </div>
+
+          <div class="form-group" style="grid-column:1/-1;">
+            <label>Izoh</label>
+            <textarea id="note" placeholder="Qo‘shimcha izoh yozing..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="addRecord()">Qo‘shish</button>
+          <button class="btn-secondary" onclick="clearForm()">Tozalash</button>
+          <button class="btn-danger" onclick="clearCurrentTeamData()">Bo‘limni tozalash</button>
+          <button class="btn-success" onclick="renderTeamTable()">Yangilash</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="tableTitle">Kamanda jarimalari</div>
+        <div class="card-sub">Qidiruv va filter</div>
+
+        <div class="tools">
+          <input type="text" id="searchInput" placeholder="Xodim, sabab, nazorat qiluvchi..." oninput="renderTeamTable()" />
+          <select id="statusFilter" onchange="renderTeamTable()">
+            <option value="Barchasi">Barcha holatlar</option>
+            <option value="To‘langan">Faqat to‘langan</option>
+            <option value="Ushlab qolinadi">Faqat ushlab qolinadi</option>
+            <option value="Bekor qilingan">Faqat bekor qilingan</option>
+          </select>
+          <button class="btn-export" onclick="renderTeamTable()">Qidirish</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Xodim</th>
+                <th>Lavozim</th>
+                <th>Sabab</th>
+                <th>Summa</th>
+                <th>Holati</th>
+                <th>Sana</th>
+                <th>Smena</th>
+                <th>Nazorat qiluvchi</th>
+                <th>Izoh</th>
+                <th>Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="11" class="empty">Ma’lumot yo‘q</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="signature">Programmist: Shahzod</div>
+
+  <script>
+    const STORAGE_KEY = "kamolon_osh_kamera_jarimalari_v1";
+    let currentTeam = "";
+    let records = [];
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        records = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      updateGlobalStats();
+    }
+
+    function setTodayDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      const dateInput = document.getElementById("date");
+      if (dateInput) dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatMoney(value) {
+      return Number(value || 0).toLocaleString("uz-UZ");
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").textContent = now.toLocaleTimeString("uz-UZ");
+    }
+
+    function checkLogin() {
+      const pass = document.getElementById("password").value.trim();
+      const errorEl = document.getElementById("error");
+      if (pass === "odam") {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("app").classList.remove("hidden");
+        document.getElementById("app").style.display = "block";
+        errorEl.textContent = "";
+        loadData();
+        setTodayDate();
+        updateGlobalStats();
+      } else {
+        errorEl.textContent = "Noto‘g‘ri kod!";
+      }
+    }
+
+    function openTeam(teamName) {
+      currentTeam = teamName;
+      document.getElementById("homeSection").classList.add("hidden");
+      document.getElementById("teamSection").classList.remove("hidden");
+      document.getElementById("selectedTeamBox").textContent = teamName;
+      document.getElementById("teamName").value = teamName;
+      document.getElementById("tableTitle").textContent = teamName + " jarimalari";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("statusFilter").value = "Barchasi";
+      clearForm();
+      setTodayDate();
+      renderTeamTable();
+      updateTeamStats();
+    }
+
+    function goHome() {
+      currentTeam = "";
+      document.getElementById("teamSection").classList.add("hidden");
+      document.getElementById("homeSection").classList.remove("hidden");
+      updateGlobalStats();
+    }
+
+    function clearForm() {
+      document.getElementById("employeeName").value = "";
+      document.getElementById("employeeRole").selectedIndex = 0;
+      document.getElementById("reason").selectedIndex = 0;
+      document.getElementById("amount").value = "";
+      document.getElementById("status").selectedIndex = 0;
+      document.getElementById("controller").value = "";
+      document.getElementById("note").value = "";
+      document.getElementById("shift").selectedIndex = 0;
+    }
+
+    function addRecord() {
+      if (!currentTeam) {
+        alert("Avval kamandani tanlang.");
+        return;
+      }
+
+      const employeeName = document.getElementById("employeeName").value.trim();
+      const employeeRole = document.getElementById("employeeRole").value;
+      const reason = document.getElementById("reason").value;
+      const amount = document.getElementById("amount").value.trim();
+      const status = document.getElementById("status").value;
+      const date = document.getElementById("date").value;
+      const shift = document.getElementById("shift").value;
+      const controller = document.getElementById("controller").value.trim();
+      const note = document.getElementById("note").value.trim();
+
+      if (!employeeName || !amount || !date || !controller) {
+        alert("Kerakli joylarni to‘ldiring.");
+        return;
+      }
+
+      const record = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        team: currentTeam,
+        employeeName,
+        employeeRole,
+        reason,
+        amount: Number(amount),
+        status,
+        date,
+        shift,
+        controller,
+        note,
+        createdAt: Date.now()
+      };
+
+      records.unshift(record);
+      saveData();
+      clearForm();
+      setTodayDate();
+      renderTeamTable();
+      updateTeamStats();
+      alert("Jarima saqlandi.");
+    }
+
+    function getCurrentTeamRecords() {
+      return records.filter(item => item.team === currentTeam);
+    }
+
+    function getStatusBadge(status) {
+      if (status === "To‘langan") return '<span class="badge paid">To‘langan</span>';
+      if (status === "Ushlab qolinadi") return '<span class="badge pending">Ushlab qolinadi</span>';
+      return '<span class="badge cancel">Bekor qilingan</span>';
+    }
+
+    function renderTeamTable() {
+      const tbody = document.getElementById("tableBody");
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const statusFilter = document.getElementById("statusFilter").value;
+
+      const filtered = getCurrentTeamRecords().filter(item => {
+        const matchesSearch =
+          (item.employeeName || "").toLowerCase().includes(search) ||
+          (item.employeeRole || "").toLowerCase().includes(search) ||
+          (item.reason || "").toLowerCase().includes(search) ||
+          (item.controller || "").toLowerCase().includes(search);
+
+        const matchesStatus = statusFilter === "Barchasi" || item.status === statusFilter;
+        return matchesSearch && matchesStatus;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="empty">Bu kamanda uchun ma’lumot yo‘q</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${item.employeeName || "-"}</td>
+          <td>${item.employeeRole || "-"}</td>
+          <td>${item.reason || "-"}</td>
+          <td>${formatMoney(item.amount)} so‘m</td>
+          <td>${getStatusBadge(item.status)}</td>
+          <td>${item.date || "-"}</td>
+          <td>${item.shift || "-"}</td>
+          <td>${item.controller || "-"}</td>
+          <td>${item.note || "-"}</td>
+          <td>
+            <button class="small-btn small-green" onclick="changeStatus(${item.id})">Holat</button>
+            <button class="small-btn small-red" onclick="removeRecord(${item.id})">O‘chirish</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateTeamStats() {
+      const rows = getCurrentTeamRecords();
+      document.getElementById("teamTotalRecords").textContent = rows.length;
+      document.getElementById("teamPaidRecords").textContent = rows.filter(x => x.status === "To‘langan").length;
+      document.getElementById("teamPendingRecords").textContent = rows.filter(x => x.status === "Ushlab qolinadi").length;
+      document.getElementById("teamTotalSum").textContent = formatMoney(
+        rows.filter(x => x.status !== "Bekor qilingan").reduce((s, x) => s + Number(x.amount || 0), 0)
+      );
+    }
+
+    function updateGlobalStats() {
+      document.getElementById("globalTotalRecords").textContent = records.length;
+      document.getElementById("globalPaidRecords").textContent = records.filter(x => x.status === "To‘langan").length;
+      document.getElementById("globalCancelledRecords").textContent = records.filter(x => x.status === "Bekor qilingan").length;
+      document.getElementById("globalTotalAmount").textContent = formatMoney(
+        records.filter(x => x.status !== "Bekor qilingan").reduce((s, x) => s + Number(x.amount || 0), 0)
+      );
+    }
+
+    function changeStatus(id) {
+      const item = records.find(x => x.id === id);
+      if (!item) return;
+
+      if (item.status === "Ushlab qolinadi") item.status = "To‘langan";
+      else if (item.status === "To‘langan") item.status = "Bekor qilingan";
+      else item.status = "Ushlab qolinadi";
+
+      saveData();
+      renderTeamTable();
+      updateTeamStats();
+    }
+
+    function removeRecord(id) {
+      if (!confirm("Shu yozuvni o‘chirmoqchimisiz?")) return;
+      records = records.filter(x => x.id !== id);
+      saveData();
+      renderTeamTable();
+      updateTeamStats();
+    }
+
+    function clearCurrentTeamData() {
+      if (!currentTeam) return;
+      if (!confirm(currentTeam + " bo‘yicha barcha yozuvlarni o‘chirmoqchimisiz?")) return;
+      records = records.filter(x => x.team !== currentTeam);
+      saveData();
+      renderTeamTable();
+      updateTeamStats();
+      alert("Bo‘lim yozuvlari o‘chirildi.");
+    }
+
+    function downloadCurrentTeamCSV() {
+      const rows = getCurrentTeamRecords();
+      if (!rows.length) {
+        alert("CSV uchun ma’lumot yo‘q.");
+        return;
+      }
+
+      const headers = [
+        "Kamanda","Xodim","Lavozim","Sabab","Summa","Holati","Sana","Smena","Nazorat qiluvchi","Izoh"
+      ];
+
+      const body = rows.map(item => [
+        item.team,
+        item.employeeName,
+        item.employeeRole,
+        item.reason,
+        item.amount,
+        item.status,
+        item.date,
+        item.shift,
+        item.controller,
+        item.note
+      ]);
+
+      const csv =
+        "\uFEFF" +
+        headers.join(",") + "\n" +
+        body.map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = currentTeam.replace(/\s+/g, "_") + "_jarimalari.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", checkLogin);
+    document.getElementById("password").addEventListener("keydown", function(e){
+      if (e.key === "Enter") checkLogin();
+    });
+
+    loadData();
+    updateClock();
+    setInterval(updateClock, 1000);
+    updateGlobalStats();
+  </script>
+</body>
+</html>
